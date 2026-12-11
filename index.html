@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANA - Consciência Assistida</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050505;
+            color: #e5e5e5;
+            overflow-x: hidden;
+            transition: filter 2s ease-in-out;
+        }
+        h1, h2, h3, .font-outfit {
+            font-family: 'Outfit', sans-serif;
+        }
+        .aura-pulse {
+            filter: blur(40px);
+            animation: pulse 8s infinite ease-in-out;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        /* Refined Empathy Glow with dynamic variables */
+        .empathy-glow {
+            animation: empathy-breathe var(--glow-duration, 4s) infinite ease-in-out;
+            transition: border-color 1s ease, box-shadow 1s ease;
+        }
+        
+        @keyframes empathy-breathe {
+            0%, 100% { 
+                box-shadow: 0 0 calc(var(--glow-size, 40px) * 0.4) var(--glow-color, rgba(59, 130, 246, 0.1)); 
+                border-color: var(--glow-color-soft, rgba(255,255,255,0.05));
+                transform: scale(1);
+                filter: brightness(0.9);
+            }
+            50% { 
+                box-shadow: 0 0 var(--glow-size, 80px) var(--glow-color, rgba(59, 130, 246, 0.25)); 
+                border-color: var(--glow-color, rgba(59, 130, 246, 0.4));
+                transform: scale(1.015);
+                filter: brightness(1.2);
+            }
+        }
+
+        .aura-reflection-breath {
+            animation: aura-soft-breath 6s infinite ease-in-out;
+        }
+        @keyframes aura-soft-breath {
+            0%, 100% { 
+                opacity: 0.85; 
+                transform: scale(1); 
+                filter: brightness(0.9);
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(1.005); 
+                filter: brightness(1.1);
+            }
+        }
+        .guardian-mode {
+            filter: saturate(0.5) contrast(0.9) brightness(0.8);
+        }
+        .narrative-memory-fade {
+            animation: narrative-fade 1.5s ease-out forwards;
+        }
+        @keyframes narrative-fade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
+    "@google/genai": "https://esm.sh/@google/genai@^1.38.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div id="root"></div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

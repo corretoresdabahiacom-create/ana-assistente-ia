@@ -1,0 +1,9 @@
+{
+  "name": "ANA - Assisted Awareness AI",
+  "description": "A personal intelligence that perceives with you, providing emotional regulation, deep listening, and verbal incongruence detection.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}

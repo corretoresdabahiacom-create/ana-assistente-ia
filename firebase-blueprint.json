@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "user_profile": {
+      "title": "User Profile",
+      "description": "Information and metrics about the logged in user",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Unique identifier of the user matching request.auth.uid"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the user"
+        },
+        "emotion": {
+          "type": "string",
+          "description": "Currently analyzed emotion"
+        },
+        "energy": {
+          "type": "integer",
+          "description": "Energetic state percentage from 0 to 100"
+        },
+        "focus": {
+          "type": "integer",
+          "description": "Focus level percentage from 0 to 100"
+        },
+        "stability": {
+          "type": "string",
+          "description": "Calculated neurological stability state"
+        },
+        "guardianActive": {
+          "type": "boolean",
+          "description": "Flag representing whether continuous security monitoring is enabled"
+        },
+        "isElite": {
+          "type": "boolean",
+          "description": "Active flag for advanced elite features status"
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "True if user was assigned administrator privilege level"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "email", "name"]
+    },
+    "insight_event": {
+      "title": "Insight Event",
+      "description": "A calculated neural or contextual alert displayed on the feed",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique event identifier"
+        },
+        "userId": {
+          "type": "string",
+          "description": "User this alert belongs to"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Formatted time offset representation"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of event (e.g. neural-sync, incongruence, etc.)"
+        },
+        "message": {
+          "type": "string",
+          "description": "Core body text content of the message"
+        },
+        "confidence": {
+          "type": "number",
+          "description": "Inference confidence score between 0.0 and 1.0"
+        },
+        "actionLabel": {
+          "type": "string",
+          "description": "Label text showing in the actions CTA"
+        },
+        "actionType": {
+          "type": "string",
+          "description": "Assigned regulatory action callback tag"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "message"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user_profile",
+      "description": "Personal profiles and metrics for verified clients"
+    },
+    "/users/{userId}/insights/{insightId}": {
+      "schema": "insight_event",
+      "description": "Feed observations generated for a specific user"
+    }
+  }
+}

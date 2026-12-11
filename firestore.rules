@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Strictly Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validate User Profile Structure
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+             data.email is string && data.email.size() <= 256 &&
+             data.name is string && data.name.size() <= 128 &&
+             (!data.keys().hasAny(['emotion']) || data.emotion is string && data.emotion.size() <= 64) &&
+             (!data.keys().hasAny(['energy']) || data.energy is int && data.energy >= 0 && data.energy <= 100) &&
+             (!data.keys().hasAny(['focus']) || data.focus is int && data.focus >= 0 && data.focus <= 100) &&
+             (!data.keys().hasAny(['stability']) || data.stability is string && data.stability.size() <= 64) &&
+             (!data.keys().hasAny(['guardianActive']) || data.guardianActive is bool) &&
+             (!data.keys().hasAny(['isElite']) || data.isElite is bool) &&
+             (!data.keys().hasAny(['isAdmin']) || data.isAdmin is bool);
+    }
+
+    // Validate Insight Event Structure
+    function isValidInsightEvent(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 && data.userId == request.auth.uid &&
+             data.message is string && data.message.size() <= 1000 &&
+             (!data.keys().hasAny(['timestamp']) || data.timestamp is string && data.timestamp.size() <= 64) &&
+             (!data.keys().hasAny(['type']) || data.type is string && data.type.size() <= 64) &&
+             (!data.keys().hasAny(['confidence']) || data.confidence is number && data.confidence >= 0.0 && data.confidence <= 1.0) &&
+             (!data.keys().hasAny(['actionLabel']) || data.actionLabel is string && data.actionLabel.size() <= 128) &&
+             (!data.keys().hasAny(['actionType']) || data.actionType is string && data.actionType.size() <= 64);
+    }
+
+    // '/users/{userId}' Path Rules
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId) && isValidId(userId) && resource.data.userId == request.auth.uid;
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == request.auth.uid;
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId;
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Subcollection: '/users/{userId}/insights/{insightId}'
+      match /insights/{insightId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(insightId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(insightId) &&
+                         isValidInsightEvent(incoming()) &&
+                         incoming().userId == request.auth.uid;
+
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(insightId) &&
+                         isValidInsightEvent(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().id == existing().id;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(insightId);
+      }
+    }
+  }
+}
